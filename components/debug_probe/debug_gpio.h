@@ -33,7 +33,7 @@
 /* SWD out pin mask values */
 #define GPIO_SWCLK_MASK         0x01    /* bundle_out_gpios[0] */
 #define GPIO_SWD_BLINK_MASK     0x02    /* bundle_out_gpios[1] */
-#define GPIO_SWD_NRSET_MASK     0x04    /* bundle_out_gpios[2] */
+#define GPIO_NRESET_MASK         0x04    /* bundle_out_gpios[2] */
 #define GPIO_SWD_OUT_MAX_MASK   0x08    /* will be used as out array size */
 
 /* JTAG out pin mask values */
@@ -185,4 +185,9 @@ __STATIC_FORCEINLINE void debug_probe_set(int gpio_num)
 __STATIC_FORCEINLINE void debug_probe_clear(int gpio_num)
 {
     gpio_ll_set_level(dedic_gpio_dev, gpio_num, 0);
+}
+
+__STATIC_FORCEINLINE void debug_probe_nreset_write(int val)
+{
+    dedic_gpio_cpu_ll_write_mask(GPIO_NRESET_MASK, (val & 0x1) * GPIO_NRESET_MASK);
 }

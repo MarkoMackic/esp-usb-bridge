@@ -116,6 +116,8 @@ void debug_probe_init_swd_pins(void)
         };
 
         bundle_out_gpios[GET_IDX(GPIO_SWCLK_MASK)] = GPIO_SWCLK;
+        bundle_out_gpios[GET_IDX(GPIO_NRESET_MASK)] = GPIO_NRESET;
+
         dedic_gpio_bundle_config_t out_bundle_config = {
             .gpio_array = bundle_out_gpios,
             .array_size = ARRAY_SIZE(bundle_out_gpios),
