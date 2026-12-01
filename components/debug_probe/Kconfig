@@ -41,4 +41,11 @@ menu "Debug Probe Configuration"
         help
             GPIO pin connected to target's TMS (Test Mode Select) signal
 
+
+    config DEBUG_PROBE_NRESET
+        int "GPIO used for target reset"
+        default 5
+        help
+            GPIO pin connected to target's reset signal ( active low implied )
+            
 endmenu

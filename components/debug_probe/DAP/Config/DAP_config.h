@@ -387,6 +387,7 @@ __STATIC_FORCEINLINE void     PIN_SWDIO_TMS_CLR (void) {
 }
 
 /** SWDIO I/O pin: Get Input (used in SWD mode only).
+ * we like to waste space ( this is bitread, why uint32 )
 \return Current status of the SWDIO DAP hardware I/O pin.
 */
 __STATIC_FORCEINLINE uint32_t PIN_SWDIO_IN      (void) {

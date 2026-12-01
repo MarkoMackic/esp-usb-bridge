@@ -18,7 +18,7 @@
 dedic_gpio_bundle_handle_t dedic_gpio_out_bundle;
 dedic_gpio_bundle_handle_t dedic_gpio_io_bundle;
 gpio_dev_t *const dedic_gpio_dev = GPIO_LL_GET_HW(GPIO_PORT_0);
-uint32_t dedic_gpio_conf;
+uint32_t dedic_gpioswdio_out_conf, dedic_gpioswdio_inout_conf;
 
 static int s_debug_gpio_init = 0;
 
@@ -97,7 +97,11 @@ void debug_probe_init_swd_pins(void)
         debug_probe_mode_in_out_enable(GPIO_SWDIO);
         gpio_set_pull_mode(GPIO_SWDIO, GPIO_PULLUP_ONLY);
         debug_probe_mode_out_enable(GPIO_SWCLK);
+        gpio_set_pull_mode(GPIO_NRESET, GPIO_PULLUP_ONLY);
+        debug_probe_mode_out_enable(GPIO_NRESET);
 
+        // why 2 bundles? do we get something with that?
+        // get idx works by count trailing zeros, why simple, when complicated is good 
         int bundle_out_gpios[GET_IDX(GPIO_SWD_OUT_MAX_MASK)] = { 0 };
         int bundle_io_gpios[GET_IDX(GPIO_SWDIO_MAX_MASK)] = { 0 };
 
@@ -121,8 +125,12 @@ void debug_probe_init_swd_pins(void)
         };
 
         dedic_gpio_new_bundle(&out_bundle_config, &dedic_gpio_out_bundle);
+        dedic_gpioswdio_out_conf = REG_READ(GPIO_FUNC0_OUT_SEL_CFG_REG + (GPIO_SWDIO * 4));
+
         dedic_gpio_new_bundle(&io_bundle_config, &dedic_gpio_io_bundle);
-        dedic_gpio_conf = REG_READ(GPIO_FUNC0_OUT_SEL_CFG_REG + (GPIO_SWDIO * 4));
+        
+        // this is esentially reading GPIO_SWDIO pin config, here it's io 
+        dedic_gpioswdio_inout_conf = REG_READ(GPIO_FUNC0_OUT_SEL_CFG_REG + (GPIO_SWDIO * 4));
 
         s_debug_gpio_init = 1;
 
