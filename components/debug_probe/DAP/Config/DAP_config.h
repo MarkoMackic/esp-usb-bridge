@@ -48,7 +48,7 @@ This information includes:
 #include "compiler.h"
 #include "debug_gpio.h"
 #include "esp_timer.h"
-
+#include "esp_log.h"
 /// Processor Clock of the Cortex-M MCU used in the Debug Unit.
 /// This value is used to calculate the SWD/JTAG clock speed.
 #define CPU_CLOCK               CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ * 1000000U      ///< Specifies the CPU Clock in Hz.
@@ -88,7 +88,7 @@ This information includes:
 /// Default communication speed on the Debug Access Port for SWD and JTAG mode.
 /// Used to initialize the default SWD/JTAG clock frequency.
 /// The command \ref DAP_SWJ_Clock can be used to overwrite this default setting.
-#define DAP_DEFAULT_SWJ_CLOCK   1000000U        ///< Default SWD/JTAG clock frequency in Hz.
+#define DAP_DEFAULT_SWJ_CLOCK   6000000U        ///< Default SWD/JTAG clock frequency in Hz.
 
 /// Maximum Package Size for Command and Response data.
 /// This configuration settings is used to optimize the communication performance with the
@@ -478,6 +478,8 @@ __STATIC_FORCEINLINE uint32_t PIN_nRESET_IN  (void) {
            - 1: release device hardware reset.
 */
 __STATIC_FORCEINLINE void     PIN_nRESET_OUT (uint32_t bit) {
+  ESP_LOGI("dap.c", "Reset write: %d", bit);
+
   debug_probe_nreset_write(bit);
 }
 
@@ -556,7 +558,7 @@ Status LEDs. In detail the operation of Hardware I/O and LED pins are enabled an
  - LED output pins are enabled and LEDs are turned off.
 */
 __STATIC_INLINE void DAP_SETUP (void) {
-  ;
+  debug_probe_dap_setup();
 }
 
 /** Reset Target Device with custom specific I/O pin or command sequence.

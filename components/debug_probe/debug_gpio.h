@@ -32,9 +32,8 @@
 
 /* SWD out pin mask values */
 #define GPIO_SWCLK_MASK         0x01    /* bundle_out_gpios[0] */
-#define GPIO_SWD_BLINK_MASK     0x02    /* bundle_out_gpios[1] */
-#define GPIO_NRESET_MASK         0x04    /* bundle_out_gpios[2] */
-#define GPIO_SWD_OUT_MAX_MASK   0x08    /* will be used as out array size */
+#define GPIO_NRESET_MASK        0x02    /* bundle_out_gpios[1] */
+#define GPIO_SWD_OUT_MAX_MASK   0x02    /* will be used as out array size */
 
 /* JTAG out pin mask values */
 #define GPIO_TCK_MASK           0x01
@@ -48,7 +47,7 @@
 extern dedic_gpio_bundle_handle_t dedic_gpio_out_bundle;
 extern dedic_gpio_bundle_handle_t dedic_gpio_io_bundle;
 extern gpio_dev_t *const dedic_gpio_dev;
-extern uint32_t dedic_gpioswdio_out_conf, dedic_gpioswdio_inout_conf;
+extern uint32_t dedic_gpio_conf;
 
 /**
  * @brief Initialize debug GPIO pins for JTAG mode
@@ -77,14 +76,13 @@ void debug_probe_notify_activity(bool active);
 __STATIC_FORCEINLINE void debug_probe_swdio_out_enable(void)
 {
     // we read that control register ( and now just write the same value? why?)  
-    REG_WRITE(GPIO_FUNC0_OUT_SEL_CFG_REG + (GPIO_SWDIO * 4), dedic_gpioswdio_out_conf);
+    REG_WRITE(GPIO_FUNC0_OUT_SEL_CFG_REG + (GPIO_SWDIO * 4), dedic_gpio_conf);
     gpio_ll_output_enable(dedic_gpio_dev, GPIO_SWDIO);
 }
 
 // reset to input mode ? 
 __STATIC_FORCEINLINE void debug_probe_swdio_out_disable(void)
 {
-    REG_WRITE(GPIO_FUNC0_OUT_SEL_CFG_REG + (GPIO_SWDIO * 4), dedic_gpioswdio_inout_conf);
     gpio_ll_output_disable(dedic_gpio_dev, GPIO_SWDIO);
 }
 
@@ -189,5 +187,11 @@ __STATIC_FORCEINLINE void debug_probe_clear(int gpio_num)
 
 __STATIC_FORCEINLINE void debug_probe_nreset_write(int val)
 {
-    dedic_gpio_cpu_ll_write_mask(GPIO_NRESET_MASK, (val & 0x1) * GPIO_NRESET_MASK);
+    gpio_set_level(GPIO_NRESET, val);
+}
+
+__STATIC_FORCEINLINE void debug_probe_dap_setup(){
+    gpio_reset_pin(GPIO_NRESET);
+    gpio_set_direction(GPIO_NRESET, GPIO_MODE_OUTPUT);
+    gpio_od_enable(GPIO_NRESET);
 }

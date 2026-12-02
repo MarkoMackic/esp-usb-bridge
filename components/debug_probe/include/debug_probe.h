@@ -26,6 +26,8 @@
 
 #define DEBUG_PROBE_TASK_PRI        5
 
+#define PROBE_LOG 1
+
 typedef struct {
     bool success;
     uint8_t *data;

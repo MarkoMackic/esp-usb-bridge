@@ -29,7 +29,6 @@
  #include "DAP_config.h"
  #include "DAP.h"
  
- 
  #if (DAP_PACKET_SIZE < 64U)
  #error "Minimum Packet Size is 64!"
  #endif
@@ -247,6 +246,11 @@
      port = *request;
    }
  
+   #if (PROBE_LOG != 0)
+      ESP_LOGI("dap.c", "Connect request %d", port);
+   #endif
+
+
    switch (port) {
  #if (DAP_SWD != 0)
      case DAP_PORT_SWD:
@@ -301,6 +305,7 @@
  //             number of bytes in request (upper 16 bits)
  static uint32_t DAP_SWJ_Pins(const uint8_t *request, uint8_t *response) {
  #if ((DAP_SWD != 0) || (DAP_JTAG != 0))
+
    uint32_t value;
    uint32_t select;
    uint32_t wait;
@@ -410,11 +415,13 @@
            (uint32_t)(*(request+1) <<  8) |
            (uint32_t)(*(request+2) << 16) |
            (uint32_t)(*(request+3) << 24);
- 
+
    if (clock == 0U) {
      *response = DAP_ERROR;
      return ((4U << 16) | 1U);
    }
+   
+   ESP_LOGI("dap.c", "Clock %d", clock);
  
    Set_Clock_Delay(clock);
  

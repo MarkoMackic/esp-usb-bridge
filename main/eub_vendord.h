@@ -9,7 +9,7 @@
 #include <stddef.h>
 
 #define EUB_VENDORD_EPSIZE          64 /* full speed */
-#define EUB_VENDORD_IFACE_SUBCLASS  0xFF
+#define EUB_VENDORD_IFACE_SUBCLASS  0x00
 #define EUB_VENDORD_IFACE_PROTOCOL  0x01
 #define EUB_VENDORD_IFACE_STR_IDX   5
 
